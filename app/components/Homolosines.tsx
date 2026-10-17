@@ -12,7 +12,7 @@ const randomIndex = Math.floor(Math.random() * projections.length);
 
 function makeWander() {
   const layers = Array.from({ length: 5 }, () => ({
-    freq: 0.00015 + Math.random() * 0.0006,
+    freq: 0.0001 + Math.random() * 0.0004,
     phase: Math.random() * Math.PI * 2,
     amp: 0.4 + Math.random() * 0.85,
   }));

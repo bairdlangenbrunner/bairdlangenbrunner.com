@@ -35,7 +35,7 @@ function getPostFolders() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ['172.16.42.86'],
+  allowedDevOrigins: ['172.16.42.86', '192.168.0.12'],
   pageExtensions: ['ts','tsx','js','jsx','md','mdx'],
   turbopack: {
     root: __dirname
