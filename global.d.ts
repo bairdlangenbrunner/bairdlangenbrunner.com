@@ -1,5 +1,4 @@
 declare module 'd3-geo-projection' {
-  export function geoInterruptedHomolosine(): any;
   export function geoBaker(): any;
   export function geoAugust(): any;
   export function geoArmadillo(): any;
@@ -8,6 +7,10 @@ declare module 'd3-geo-projection' {
   export function geoBerghaus(): any;
   export function geoLoximuthal(): any;
   export function geoBottomley(): any;
+}
+
+declare module 'd3-geo-polygon' {
+  export function geoInterruptedHomolosine(): any;
 }
 
 declare module 'world-atlas/land-110m.json' {

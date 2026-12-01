@@ -1,0 +1,93 @@
+export const postDetails = {
+  title: "Building AI researchers",
+  standfirst:
+    "I've been building AI research assistants that help maintain global energy infrastructure databases. Here's the design pattern that emerged.",
+  author: "Baird Langenbrunner",
+  publishDate: "2026-07-10",
+  tags: ["ai", "work", "explainer"],
+  published: false,
+};
+
+import PostHeading from "@/app/components/postheading.tsx";
+
+<PostHeading metadata={postDetails} />
+
+For the past while at [Global Energy Monitor](https://globalenergymonitor.org/), I've been building AI research assistants — three of them so far, covering LNG terminals, LNG carriers, and oil and gas pipelines. This post is about the design pattern that emerged, because I think it generalizes well beyond energy data.
+
+(Standard disclosure: this is my day-job work, but the opinions here are mine.)
+
+## The problem
+
+GEM maintains open databases of the world's energy infrastructure. The trackers I work on — like the [Global Gas Infrastructure Tracker](https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker/) and the [Global Oil Infrastructure Tracker](https://globalenergymonitor.org/projects/global-oil-infrastructure-tracker/) — hold thousands of rows on terminals, vessels, and pipelines, each with statuses, capacities, owners, and citations backing everything up.
+
+The hard part of maintaining data like this isn't finding information. It's the sheer volume of careful, repetitive, verifiable research: a terminal in one country quietly starts construction, a pipeline gets renamed after a merger, an annual industry report comes out and needs to be reconciled against everything we already have. Every one of those changes needs a source, and every source needs checking. It's exactly the kind of work that's too judgment-heavy to script and too voluminous to keep up with by hand.
+
+That gap — too fuzzy for a script, too big for a human — is where LLMs actually earn their keep.
+
+## An agent with a procedures manual
+
+The core idea is simple, and it's the thing I'd tell anyone trying to do something similar: don't build a chatbot you ask questions. Build a **repository the agent operates inside**.
+
+Each researcher is a git repo containing three kinds of things:
+
+1. **Procedures.** Standard operating procedures written in plain markdown — one per workflow, the same way you'd write them for a new human hire. A router document at the top level tells the agent what the project is, which workflow a request maps to, and the hard rules it must never break. When I open the repo in [Claude Code](https://claude.com/claude-code) and say something like "run discovery for Southeast Asia," the agent reads the router, finds the right SOP, and follows it.
+
+2. **Scripts.** Deterministic Python for everything mechanical: pulling fresh data snapshots, deriving column maps, fuzzy-matching names, building spreadsheets. The LLM shouldn't be doing arithmetic or parsing CSVs by vibes — it should be calling tools that do those things exactly, and spending its judgment on the parts that need judgment.
+
+3. **Batches.** Every run produces a dated batch directory with its outputs and a notes file explaining what was done. The repo accumulates a memory of its own work, so the next run (or the next person) can see what's already been covered.
+
+The repo *is* the assistant. The LLM is just the runtime that animates it. This framing changed how I think about the whole problem: my job stopped being "prompt engineering" and became writing good procedures — which, it turns out, is mostly the same skill as training a careful human researcher, except the trainee reads everything, every time, and never gets bored.
+
+There's a satisfying side effect, too: writing SOPs for an agent forces you to make your methodology explicit. A lot of research practice lives in people's heads as intuition. Getting it onto the page — When is a source trustworthy? What counts as "under construction"? — improves the human process as much as the automated one.
+
+## Guardrail number one: never touch the live data
+
+The question everyone asks is some version of "how do you trust an LLM with real data?"
+
+You don't. You design the system so you don't have to.
+
+The single most important rule in all three researchers: **the agent never edits the live database.** Ever. Every workflow ends in a staged spreadsheet — proposed additions, proposed updates, proposed corrections — that a human reviews and applies. The agent surfaces candidates; people make changes. This one constraint removes almost the entire catastrophic-failure surface, and it means I can let the agent run big, ambitious batches without holding my breath.
+
+A few other guardrails do a lot of work:
+
+- **Corroboration requirements.** Claims need multiple independent sources. A scraped dataset is one source, never authoritative on its own — it's a lead, not an answer.
+- **Verified citations.** Every proposed value comes with a URL that the agent actually fetched and confirmed says what it claims. Hallucinated references are the classic LLM failure mode, so verification is built into the procedure rather than left to trust.
+- **Audit trails.** Batches are inspectable and resumable. When a reviewer wonders "why did it propose this?", the answer is on disk.
+
+The pattern here is that generation is cheap and verification is the real work. Most of the engineering effort went into checking — recomputing, cross-referencing, spot-auditing — not into getting the model to produce plausible output. Plausible output is easy. That's the problem.
+
+## Three researchers, one skeleton
+
+The reason I think this is a *pattern* and not just a project: the same skeleton now runs three quite different research domains.
+
+The **LNG terminals** researcher reconciles GEM's data against industry annual reports, hunts for terminals we don't have yet, and can sweep an entire region — fanning out one subagent per country and merging the results. The **LNG carriers** researcher backfills missing citations across a fleet dataset and runs pre-release quality control before each public data update. The **pipelines** researcher does something I'm particularly fond of: geometry-aware reconciliation, diffing external pipeline route datasets against GEM's not just by name and attributes but by comparing the actual route shapes on the map.
+
+Different data, different sources, different quirks — same architecture. SOPs route the work, scripts do the mechanical parts, everything lands in a staged batch for review. Standing up the second and third researchers was dramatically faster than the first, which is usually the sign you've found the right abstraction.
+
+## What I've learned
+
+A few takeaways, honestly held:
+
+**The bottleneck moves; it doesn't disappear.** The agent can produce reviewable research much faster than humans can review it. That's a much better problem than the reverse — reviewing a filled-in spreadsheet with citations attached beats doing the research from scratch — but anyone imagining full automation is imagining the wrong thing. The human review step isn't a vestige. It's the point.
+
+**Boring reliability beats clever autonomy.** The features I value most are the least glamorous ones: exit codes, resumable ledgers, spreadsheets that recalculate without errors. An agent that does something impressive once is a demo; an agent that does something useful five hundred times in a row is a tool.
+
+**Write for the agent like you'd write for a person.** Clear procedures, explicit rules, worked examples. Everything that makes documentation good for humans makes it good for an agent — and vice versa, which might be my favorite outcome of this whole project: the robots forced us to write down how we actually work.
+
+## If you want to try this
+
+Some practical advice if you're tempted to build something similar for your own dataset (and if you maintain any dataset that needs ongoing research, you should be tempted):
+
+- **Start with one workflow, not a system.** Pick the single most annoying recurring task — citation backfill is a great first candidate — and write one SOP for it. The architecture can emerge later; mine did.
+- **Write the SOP as if onboarding a new hire.** What the task is, where the data lives, what counts as a trustworthy source, what "done" looks like, and worked examples of good and bad output. If a smart person couldn't follow it cold, the agent can't either.
+- **Make the output a reviewable file from day one.** A spreadsheet of proposals — never a live edit. This is the guardrail that makes everything else safe to iterate on, and it's much harder to retrofit than to start with.
+- **Script the mechanical parts early.** Data pulls, name matching, file building — anything deterministic should be a tool the agent calls, not a thing it improvises. Every script you add makes the agent's behavior more predictable.
+- **Build verification into the procedure, not the review.** Require the agent to fetch every URL it cites and confirm the claim before it lands in the output. Catching hallucinated references at review time means you're the verification step; that doesn't scale.
+- **Keep a run log.** A dated notes file per batch — what was asked, what was covered, what was skipped — turns a pile of one-off runs into an institution with memory. Future runs (and future you) will lean on it constantly.
+- **Review ruthlessly at first, then sample.** Early batches deserve full review; they're how you find the gaps in your SOPs. As procedures firm up, you can move toward spot-checking — but never to zero.
+
+More to say eventually about how these hold up over time — but that's a future note.
+
+<br />
+<br />
+<br />

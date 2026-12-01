@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import HomolosineLoader from "./components/HomolosineLoader";
 
 export const metadata: Metadata = {
-  title: "Baird Langenbrunner",
+  title: { absolute: "baird" },
 };
 
 export default function Home() {

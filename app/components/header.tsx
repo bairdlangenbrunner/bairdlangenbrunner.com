@@ -1,22 +1,14 @@
 "use client";
 
-import {
-  HomeIcon,
-  UserCircleIcon,
-  FolderIcon,
-  PencilSquareIcon,
-  Bars3Icon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import React, { useRef, useEffect, useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Bars3Icon, MoonIcon, SunIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 const navItems = [
-  { name: "home", href: "/", icon: HomeIcon, exact: true },
-  { name: "about", href: "/about", icon: UserCircleIcon },
-  { name: "projects", href: "/projects", icon: FolderIcon },
-  { name: "notes", href: "/notes", icon: PencilSquareIcon },
+  { name: "about", href: "/about" },
+  { name: "projects", href: "/projects" },
+  { name: "notes", href: "/notes" },
 ];
 
 export default function Header({
@@ -26,38 +18,53 @@ export default function Header({
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
 }) {
-  const hamburgerRef = useRef<HTMLButtonElement>(null);
-  const menuPanelRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [dark, setDark] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
 
   const closeMenu = useCallback(() => setMenuOpen(false), [setMenuOpen]);
 
-  const isActive = (href: string, exact?: boolean) => {
-    if (!mounted) return false;
-    if (exact) return pathname === href;
-    return pathname === href || pathname.startsWith(href + "/");
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    if (next) {
+      document.documentElement.dataset.theme = "dark";
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {}
   };
 
-  // Escape to close + focus trap
+  const isActive = (href: string) =>
+    mounted && (pathname === href || pathname.startsWith(href + "/"));
+
+  // Escape closes the menu and returns focus to the button; Tab stays inside the sheet
   useEffect(() => {
     if (!menuOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         closeMenu();
-        hamburgerRef.current?.focus();
+        menuButtonRef.current?.focus();
         return;
       }
 
-      if (e.key === "Tab" && menuPanelRef.current) {
-        const focusable = menuPanelRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled])'
-        );
-        if (focusable.length === 0) return;
-
+      if (e.key === "Tab" && sheetRef.current) {
+        const focusable = [
+          menuButtonRef.current,
+          ...Array.from(
+            sheetRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")
+          ),
+        ].filter((el): el is HTMLElement => el !== null);
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
 
@@ -75,66 +82,98 @@ export default function Header({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen, closeMenu]);
 
-  // Move focus into menu when it opens
+  // Move focus into the sheet when it opens
   useEffect(() => {
-    if (menuOpen && menuPanelRef.current) {
-      const firstLink = menuPanelRef.current.querySelector<HTMLElement>('a[href]');
-      firstLink?.focus();
+    if (menuOpen) {
+      sheetRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
     }
   }, [menuOpen]);
 
+  const themeIcon = dark ? (
+    <SunIcon aria-hidden="true" />
+  ) : (
+    <MoonIcon aria-hidden="true" />
+  );
+  const themeLabel = dark ? "Switch to light mode" : "Switch to dark mode";
+
   return (
     <>
-      <nav className="header-div" aria-label="Main navigation">
-        {/* Desktop icons */}
-        <ul className="header-content header-desktop">
-          {navItems.map((item) => (
-            <li key={item.name}>
-              <Link
-                href={item.href}
-                className={isActive(item.href, item.exact) ? "active-link" : ""}
-                data-tooltip={item.name}
-                aria-label={item.name.charAt(0).toUpperCase() + item.name.slice(1)}
-              >
-                <item.icon className="header-icons" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <header className="header-div">
+        <Link href="/" className="wordmark" onClick={closeMenu}>
+          baird langenbrunner
+        </Link>
 
-        {/* Mobile hamburger button */}
+        {/* Desktop and tablet: text links and the theme toggle */}
+        <nav className="header-desktop" aria-label="Main navigation">
+          <ul className="header-content">
+            {navItems.map((item) => (
+              <li key={item.name}>
+                <Link
+                  href={item.href}
+                  className={isActive(item.href) ? "active-link" : ""}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                >
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                className="theme-toggle"
+                onClick={toggleTheme}
+                aria-label={themeLabel}
+              >
+                {themeIcon}
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        {/* Phone: one menu button */}
         <button
-          ref={hamburgerRef}
-          className="hamburger-btn"
+          ref={menuButtonRef}
+          type="button"
+          className="menu-button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
         >
-          {menuOpen ? (
-            <XMarkIcon className="header-icons" aria-hidden="true" />
-          ) : (
-            <Bars3Icon className="header-icons" aria-hidden="true" />
-          )}
+          {menuOpen ? <XMarkIcon aria-hidden="true" /> : <Bars3Icon aria-hidden="true" />}
         </button>
-      </nav>
+      </header>
 
-      {/* Mobile menu */}
       {menuOpen && (
-        <nav className="menu-panel" ref={menuPanelRef} aria-label="Mobile navigation">
-          <ul className="menu-links">
+        <nav
+          id="mobile-menu"
+          className="menu-sheet"
+          ref={sheetRef}
+          aria-label="Mobile navigation"
+        >
+          <ul>
             {navItems.map((item) => (
               <li key={item.name}>
                 <Link
                   href={item.href}
                   onClick={closeMenu}
-                  className={isActive(item.href, item.exact) ? "active" : ""}
+                  className={isActive(item.href) ? "active-link" : ""}
+                  aria-current={isActive(item.href) ? "page" : undefined}
                 >
-                  <item.icon className="header-icons" aria-hidden="true" />
-                  <span>{item.name}</span>
+                  {item.name}
                 </Link>
               </li>
             ))}
           </ul>
+          <button
+            type="button"
+            className="menu-theme"
+            onClick={toggleTheme}
+            aria-label={themeLabel}
+          >
+            {themeIcon}
+            <span>{dark ? "light mode" : "dark mode"}</span>
+          </button>
         </nav>
       )}
     </>

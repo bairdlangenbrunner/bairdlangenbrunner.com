@@ -17,7 +17,7 @@ const roboto_mono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Baird Langenbrunner",
+  title: { default: "baird", template: "%s - baird" },
   description: "Baird Langenbrunner's personal site",
 };
 
@@ -27,8 +27,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${open_sans.variable} ${roboto_mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${open_sans.variable} ${roboto_mono.variable}`}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`,
+          }}
+        />
         <meta
           name="format-detection"
           content="telephone=no, date=no, email=no, address=no"

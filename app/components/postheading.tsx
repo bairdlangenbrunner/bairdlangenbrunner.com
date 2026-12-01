@@ -1,19 +1,28 @@
 import React from "react";
+import Link from "next/link";
 import { formatDateNoWeekday } from "@/lib/formatDates";
 import { PostMetadata } from "@/types";
 
 const PostHeading = ({ metadata }: { metadata: PostMetadata }) => {
   return (
-    <div className="paragraph-widths mx-auto my-[1.25rem] md:my-[1.75rem] font-monospace border-2 border-lime-700 rounded-lg p-[15px]">
-      <h1 className="font-[900] text-3xl md:text-4xl leading-tight">{metadata.title}</h1>
-      <h2 className="font-normal text-sm md:text-base text-stone-500 mt-3 leading-snug">
-        {metadata.standfirst}
-      </h2>
-      <div className="flex justify-between text-xs text-stone-400 mt-4">
-        <time dateTime={metadata.publishDate}>{formatDateNoWeekday(metadata.publishDate)}</time>
-        <span>{metadata.author}</span>
+    <>
+      <title>{`${metadata.title} - baird`}</title>
+      <div className="post-back-row paragraph-widths mx-auto">
+        <Link href="/notes" className="post-back">
+          <span aria-hidden="true">←</span> all notes
+        </Link>
       </div>
-    </div>
+      <header className="post-heading paragraph-widths mx-auto">
+        <h1 className="title-post">{metadata.title}</h1>
+        <p className="post-standfirst">{metadata.standfirst}</p>
+        <div className="post-meta">
+          <time dateTime={metadata.publishDate}>
+            {formatDateNoWeekday(metadata.publishDate)}
+          </time>
+          <span>{metadata.author}</span>
+        </div>
+      </header>
+    </>
   );
 };
 

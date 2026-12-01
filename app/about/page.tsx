@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About — Baird Langenbrunner",
+  title: "about",
 };
 
 export default function About() {

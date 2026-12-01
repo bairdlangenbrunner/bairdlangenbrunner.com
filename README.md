@@ -6,7 +6,7 @@ Personal website and notes for Baird Langenbrunner, built with Next.js.
 - **Framework**: Next.js 16 (App Router, Webpack)
 - **Styling**: Tailwind CSS 3 + custom CSS
 - **Content**: MDX via `@next/mdx`
-- **Homepage**: Animated Interrupted Goode Homolosine projection using D3
+- **Homepage**: Animated Interrupted Goode Homolosine projection using D3 and `d3-geo-polygon`. The rotation wander in `lib/wander.ts` is a copy of the rotation code in the oozy-maps project (`src/lib/noise.ts`) at its default settings; change the two together.
 - **Embeds**: `react-tweet` for embedded tweets
 - **Icons**: Heroicons, Lucide React
 

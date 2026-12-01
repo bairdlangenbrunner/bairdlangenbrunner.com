@@ -13,8 +13,10 @@
     "@mdx-js/loader": "^3.0.1",
     "@mdx-js/react": "^3.0.1",
     "@next/mdx": "^16.1.6",
+    "alea": "^1.0.1",
     "clsx": "^2.1.1",
     "d3-geo": "^3.1.1",
+    "d3-geo-polygon": "^2.1.1",
     "d3-geo-projection": "^4.0.0",
     "d3-selection": "^3.0.0",
     "lucide-react": "^0.577.0",
@@ -23,6 +25,7 @@
     "react-dom": "^18",
     "react-tweet": "^3.2.1",
     "sharp": "^0.33.5",
+    "simplex-noise": "^4.0.3",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
   },

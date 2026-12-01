@@ -5,23 +5,47 @@ import * as d3 from "d3-geo";
 import { select } from "d3-selection";
 import * as topojson from "topojson-client";
 import { projections } from "@/lib/projections";
+import { defaultWander, getWanderRotation, RotationSpring, setWanderSeed } from "@/lib/wander";
 import landTopo from "world-atlas/land-110m.json";
 
 const worldLand = topojson.feature(landTopo, landTopo.objects.land);
 const randomIndex = Math.floor(Math.random() * projections.length);
 
-function makeWander() {
-  const layers = Array.from({ length: 5 }, () => ({
-    freq: 0.0001 + Math.random() * 0.0004,
-    phase: Math.random() * Math.PI * 2,
-    amp: 0.4 + Math.random() * 0.85,
-  }));
-  return (t: number) =>
-    layers.reduce((sum, l) => sum + l.amp * Math.sin(t * l.freq + l.phase), 0);
-}
+// Fresh seed per page load, so each visit wanders differently.
+setWanderSeed(Math.floor(Math.random() * 1e9));
 
-const wanderLambda = makeWander();
-const wanderPhi = makeWander();
+// Cap on one frame's time step, so a long frame can't jump the map ahead.
+const MAX_FRAME_DT = 0.1;
+
+// Width over height of the map.
+const MAP_ASPECT = 2.216;
+
+// On phones the map is turned 90 degrees counter-clockwise so it fills the tall screen.
+// Returns the size the map is drawn at before the turn, and sizes the container to match.
+function layoutMap(container: HTMLDivElement, svg: SVGSVGElement) {
+  const phone = window.matchMedia("(max-width: 639px)").matches;
+  if (!phone) {
+    container.style.height = "";
+    container.style.position = "";
+    svg.style.position = "";
+    svg.style.left = "";
+    svg.style.top = "";
+    svg.style.transform = "";
+    const w = container.clientWidth;
+    return { w, h: w / MAP_ASPECT };
+  }
+  const colWidth = container.clientWidth;
+  const boxHeight = Math.min(colWidth * MAP_ASPECT, window.innerHeight * 0.62);
+  const w = boxHeight;
+  const h = w / MAP_ASPECT;
+  container.style.height = `${boxHeight}px`;
+  container.style.position = "relative";
+  svg.style.position = "absolute";
+  svg.style.left = "50%";
+  svg.style.top = "50%";
+  svg.style.transform = "translate(-50%, -50%) rotate(-90deg)";
+  return { w, h };
+}
 
 export default function Homolosines() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,8 +84,7 @@ export default function Homolosines() {
     const container = containerRef.current;
     if (!svg || !container) return;
 
-    const w = container.clientWidth;
-    const h = w / 2.216;
+    const { w, h } = layoutMap(container, svg);
 
     select(svg)
       .attr("width", w)
@@ -98,8 +121,7 @@ export default function Homolosines() {
     const container = containerRef.current;
     if (!svg || !container) return;
 
-    const w = container.clientWidth;
-    const h = w / 2.216;
+    const { w, h } = layoutMap(container, svg);
 
     const root = select(svg);
     root.selectAll("*").remove();
@@ -141,7 +163,7 @@ export default function Homolosines() {
       .attr("class", "outline-path")
       .attr("d", outlinePath)
       .attr("fill", "none")
-      .attr("stroke", "var(--warmGray-950)")
+      .attr("stroke", "var(--ink)")
       .attr("stroke-width", 1);
 
     const clipped = root.append("g").attr("clip-path", `url(#${clipIdSafe})`);
@@ -152,7 +174,7 @@ export default function Homolosines() {
       .datum(d3.geoGraticule().step([20, 20])())
       .attr("d", path)
       .attr("fill", "none")
-      .attr("stroke", "var(--warmGray-950)")
+      .attr("stroke", "var(--ink)")
       .attr("stroke-width", 1);
 
     clipped
@@ -160,7 +182,7 @@ export default function Homolosines() {
       .attr("class", "land-path")
       .datum(worldLand)
       .attr("d", path)
-      .attr("fill", "var(--warmGray-950)")
+      .attr("fill", "var(--ink)")
       .attr("stroke", "none");
 
     initializedRef.current = true;
@@ -177,13 +199,24 @@ export default function Homolosines() {
     if (prefersReducedMotion) return;
 
     let running = true;
+    let time = 0;
+    let lastFrame = 0;
+    const spring = new RotationSpring();
 
-    const animate = (t: number) => {
+    const animate = (timestamp: number) => {
       if (!running) return;
+      const dt = lastFrame
+        ? Math.min(Math.max((timestamp - lastFrame) / 1000, 0), MAX_FRAME_DT)
+        : 0;
+      lastFrame = timestamp;
+      time += dt;
+
       const proj = projRef.current;
       if (proj) {
+        const target = getWanderRotation(time, defaultWander);
+        const [lon, lat] = spring.step(target, dt, defaultWander.rotationSmoothing);
         const [, , gamma] = proj.rotate();
-        proj.rotate([wanderLambda(t) * 45, wanderPhi(t) * 30, gamma]);
+        proj.rotate([lon, lat, gamma]);
         updatePaths();
       }
       rafRef.current = requestAnimationFrame(animate);
@@ -193,6 +226,8 @@ export default function Homolosines() {
       if (document.hidden) {
         cancelAnimationFrame(rafRef.current);
       } else {
+        // Resume where it left off rather than counting the hidden time.
+        lastFrame = 0;
         rafRef.current = requestAnimationFrame(animate);
       }
     };
