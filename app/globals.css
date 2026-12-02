@@ -691,9 +691,14 @@
   @media (max-width: 639px) {
     section,
     .div-title,
-    .paragraph-widths,
-    .image-widths {
+    .paragraph-widths {
       width: calc(100% - 30px);
+    }
+
+    /* phones: post graphics run edge to edge inside the page frame */
+    .image-widths,
+    .post-body .homolosine-div {
+      width: 100%;
     }
   }
 
@@ -815,6 +820,16 @@
     border: var(--image-outline);
   }
 
+  /* phones: images run edge to edge, and the page frame already draws a green line
+     down each side of the screen, so they keep only their top and bottom outline */
+  @media (max-width: 639px) {
+    .outlined-image,
+    .carousel-frame {
+      border-left: none;
+      border-right: none;
+    }
+  }
+
   /* one-color svg drawn in the text color, so it follows light/dark mode and needs no outline */
   .themed-svg {
     background-color: var(--ink);
@@ -876,6 +891,18 @@
   button:focus-visible {
     outline: 2px solid var(--lime-700);
     outline-offset: 2px;
+  }
+
+  /* in the phone menu, focus shows as a color change and underline instead of a box */
+  .menu-sheet:focus {
+    outline: none;
+  }
+  .menu-sheet ul a:focus-visible {
+    outline: none;
+    color: var(--lime-700);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
 
   .skip-link {

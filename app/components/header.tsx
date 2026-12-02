@@ -82,10 +82,11 @@ export default function Header({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [menuOpen, closeMenu]);
 
-  // Move focus into the sheet when it opens
+  // Move focus into the sheet when it opens. Focus the sheet itself, not its first link:
+  // iPhone Safari draws a focus box around a link focused this way, even after a tap.
   useEffect(() => {
     if (menuOpen) {
-      sheetRef.current?.querySelector<HTMLElement>("a[href]")?.focus();
+      sheetRef.current?.focus();
     }
   }, [menuOpen]);
 
@@ -149,6 +150,7 @@ export default function Header({
           id="mobile-menu"
           className="menu-sheet"
           ref={sheetRef}
+          tabIndex={-1}
           aria-label="Mobile navigation"
         >
           <ul>
