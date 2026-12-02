@@ -10,7 +10,7 @@ export default async function PostsLayout({
 
   return (
     <>
-      {children}
+      <div className="post-body">{children}</div>
       <PostPager posts={posts.map(({ slug, title, publishDate }) => ({ slug, title, publishDate }))} />
     </>
   );

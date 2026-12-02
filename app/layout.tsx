@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Open_Sans, Roboto_Mono } from "next/font/google";
+import { Domine, Open_Sans, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import AppShell from "./components/app-shell";
 
@@ -16,6 +16,14 @@ const roboto_mono = Roboto_Mono({
   preload: false,
 });
 
+// body text of notes posts (only loaded on pages that use it)
+const domine = Domine({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: { default: "baird", template: "%s - baird" },
   description: "Baird Langenbrunner's personal site",
@@ -27,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${open_sans.variable} ${roboto_mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${open_sans.variable} ${roboto_mono.variable} ${domine.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

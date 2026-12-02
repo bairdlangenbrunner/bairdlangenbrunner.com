@@ -11,7 +11,6 @@ export const postDetails = {
 import PostHeading from "@/app/components/postheading.tsx";
 import { CloudRainWind } from "lucide-react";
 import Image from "next/image";
-import wallaceHobbsFig19 from "./wallace-hobbs-fig1-9.png";
 
 <PostHeading metadata={postDetails} />
 
@@ -35,9 +34,11 @@ I've been craving a way to understand and visualize the scale of these things be
 
 <figure className="">
   <Image
-    src={wallaceHobbsFig19}
+    src="/notes/scrolling-up/wallace-hobbs-fig1-9.png"
+    width={617}
+    height={618}
     alt="Textbook profile of atmosphere layers"
-    className="w-[100%] sm:w-[450px] mx-auto"
+    className="w-[100%] sm:w-[450px] mx-auto outlined-image"
   />
   <figcaption>
     Figure 1.9 from _Atmospheric Science: An Introductory Survey_, a classic introductory

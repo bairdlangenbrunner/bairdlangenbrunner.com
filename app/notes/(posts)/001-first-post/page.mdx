@@ -1,7 +1,7 @@
 export const postDetails = {
   title: "Baby's first post",
   standfirst:
-    "I've put this off for years, and for no good reason. (Well, impostor syndrome, mostly.) But here we are, and I'm excited to get going.",
+    "I've put this off for years, mainly because I'm afraid to put my stuff out there. But I'm trying to move past that.",
   author: "Baird Langenbrunner",
   publishDate: "2024-06-12",
   tags: ["tag1", "tag2"],
@@ -10,10 +10,9 @@ export const postDetails = {
 
 import Triangles from "@/app/components/triangles.tsx";
 import PostHeading from "@/app/components/postheading.tsx";
-import homolosine from "./homolosine-filled-width-height-100.svg";
-import spmFig08 from "./FigSPM-08.jpg";
 import Link from "next/link";
 import Image from "next/image";
+import ThemedSvg from "@/app/components/themed-svg.tsx";
 
 <PostHeading metadata={postDetails} />
 
@@ -25,7 +24,7 @@ Take something as "simple" as a map projection. It doesn't show data per se, but
 
 One of my favorites is the [Goode homolosine](https://en.wikipedia.org/wiki/Goode_homolosine_projection), created in the 1960s by a geographer who wanted an alternative to the Mercator projection. And for decent reason: the homolosine shows areas near the polls with a lot less distortion than [Mercator](https://en.wikipedia.org/wiki/Mercator_projection) does.
 
-<Image src={homolosine} alt="homolosine" className="image-widths mx-auto" />
+<ThemedSvg src="/notes/first-post/homolosine-filled-width-height-100.svg" width={454} height={205} alt="homolosine" className="image-widths mx-auto" />
 
 Maybe my favorite part of this projection, though, is how it looks like what you'd get if you peeled Earth like an orange. And while the homolosine would be a terrible way to show a lot of things, I love thinking about it and bending the flaps around in my mind to make the globe whole again.
 
@@ -50,9 +49,11 @@ IPCC reports. [AR5](https://www.ipcc.ch/assessment-report/ar5/), for example, wa
 
 <figure className="">
   <Image
-    src={spmFig08}
+    src="/notes/first-post/FigSPM-08.jpg"
+    width={1700}
+    height={2390}
     alt="IPCC AR5 SPM Figure 8"
-    className="w-[100%] sm:w-[450px] mx-auto"
+    className="w-[100%] sm:w-[450px] mx-auto outlined-image"
   />
   <figcaption>
     Figure 8 from the [IPCC AR5 Summary for

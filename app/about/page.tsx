@@ -11,7 +11,7 @@ export default function About() {
         <h1 className="title-away">about</h1>
       </div>
 
-      <section>
+      <section className="page-text">
         <p>Hi, I&apos;m Baird.</p>
         <p>
           I&apos;m a climate scientist working in energy transition research at{" "}

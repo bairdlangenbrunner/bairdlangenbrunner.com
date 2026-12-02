@@ -20,10 +20,10 @@ const MAX_FRAME_DT = 0.1;
 // Width over height of the map.
 const MAP_ASPECT = 2.216;
 
-// On phones the map is turned 90 degrees counter-clockwise so it fills the tall screen.
-// Returns the size the map is drawn at before the turn, and sizes the container to match.
-function layoutMap(container: HTMLDivElement, svg: SVGSVGElement) {
-  const phone = window.matchMedia("(max-width: 639px)").matches;
+// On phones the map is turned 90 degrees counter-clockwise so it fills the tall screen,
+// unless turnOnPhone is false (as inside a post). Returns the size the map is drawn at before the turn, and sizes the container to match.
+function layoutMap(container: HTMLDivElement, svg: SVGSVGElement, turnOnPhone: boolean) {
+  const phone = turnOnPhone && window.matchMedia("(max-width: 639px)").matches;
   if (!phone) {
     container.style.height = "";
     container.style.position = "";
@@ -47,7 +47,7 @@ function layoutMap(container: HTMLDivElement, svg: SVGSVGElement) {
   return { w, h };
 }
 
-export default function Homolosines() {
+export default function Homolosines({ turnOnPhone = true }: { turnOnPhone?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const projRef = useRef<any>(null);
@@ -84,7 +84,7 @@ export default function Homolosines() {
     const container = containerRef.current;
     if (!svg || !container) return;
 
-    const { w, h } = layoutMap(container, svg);
+    const { w, h } = layoutMap(container, svg, turnOnPhone);
 
     select(svg)
       .attr("width", w)
@@ -114,14 +114,14 @@ export default function Homolosines() {
     pathRef.current = d3.geoPath(proj);
 
     updatePaths();
-  }, [updatePaths]);
+  }, [updatePaths, turnOnPhone]);
 
   const initSVG = useCallback(() => {
     const svg = svgRef.current;
     const container = containerRef.current;
     if (!svg || !container) return;
 
-    const { w, h } = layoutMap(container, svg);
+    const { w, h } = layoutMap(container, svg, turnOnPhone);
 
     const root = select(svg);
     root.selectAll("*").remove();
@@ -186,7 +186,7 @@ export default function Homolosines() {
       .attr("stroke", "none");
 
     initializedRef.current = true;
-  }, [clipIdSafe]);
+  }, [clipIdSafe, turnOnPhone]);
 
   // Initial render
   useEffect(() => {
