@@ -178,9 +178,22 @@
   }
 
   @media (max-width: 639px) {
+    /* phones: the header stays pinned to the top while the page scrolls.
+       it carries the frame's green top line, so the line stays with it */
     .header-div {
+      position: sticky;
+      top: 0;
       padding: 14px 15px;
+      background-color: var(--paper);
+      border-top: 4px solid var(--lime-700);
       border-bottom: 1px solid var(--rule);
+    }
+    .app-container-div {
+      border-top: none;
+    }
+    /* jump links land below the pinned header, not under it */
+    html {
+      scroll-padding-top: 64px;
     }
   }
 
