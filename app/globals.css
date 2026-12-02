@@ -7,12 +7,12 @@
   --paper: #f1f6ec; /* page background (lime wash) */
   --rule: #ccd5c4; /* divider lines */
   --ink: #142b19; /* text: very dark green, 14:1 on paper */
-  --muted: #41563f; /* dates, captions, footer: 7:1 on paper */
+  --muted: #41563f; /* dates and captions: 7:1 on paper */
   --subtle: #5f705c; /* post date and author: lighter than muted, 4.8:1 on paper (the lightest that passes) */
   --code-bg: #e6eddf;
   --pale: #8fb37c; /* box around the post heading */
-  --lime-700: #3a7a45; /* frame */
-  --lime-800: #1c4a26; /* links and active nav */
+  --lime-700: #3a7a45; /* frame, plus hover and the current page in the header and footer */
+  --lime-800: #1c4a26; /* links in body text */
 }
 
 /* ===== DARK THEME (opt in with the header toggle) ===== */
@@ -119,9 +119,6 @@
     font-weight: 700;
     letter-spacing: -0.04em;
     font-size: 1.25rem;
-    color: var(--lime-800);
-  }
-  :root[data-theme="dark"] .header-div a.wordmark {
     color: var(--ink);
   }
   :root .header-div a.wordmark:hover,
@@ -222,8 +219,9 @@
     text-decoration: none;
   }
 
+  .menu-sheet ul a:hover,
   .menu-sheet ul a.active-link {
-    color: var(--lime-800);
+    color: var(--lime-700);
     text-decoration: none;
   }
 
@@ -236,10 +234,14 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: var(--muted);
+    color: var(--ink);
     font-size: 0.9375rem;
     font-weight: 600;
     padding: 6px 0;
+  }
+
+  .menu-theme:hover {
+    color: var(--lime-700);
   }
 
   .menu-theme svg {
@@ -313,7 +315,7 @@
   }
 
   .footer-links a:hover {
-    color: var(--lime-800);
+    color: var(--lime-700);
   }
 
   /* ===== TYPOGRAPHY ===== */
